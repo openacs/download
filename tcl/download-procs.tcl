@@ -178,7 +178,10 @@ ad_proc download::file_downloader {
 
     permission::require_permission -object_id $revision_id -privilege "read"
 
-    ##Record the download for all time!!
+    # Direct downloads can arrive without a tracking ID from the download form.
+    if {$download_id eq ""} {
+        set download_id [db_nextval acs_object_id_seq]
+    }
     set double_click_p [db_string download_count "select count(*) from download_downloads where download_id = :download_id"]
     if { $double_click_p == 0 } {
         if {[catch {

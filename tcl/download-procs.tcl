@@ -150,9 +150,13 @@ ad_proc download::file_downloader {
 
     set user_id [ad_conn user_id]
     set download_ip [ad_conn peeraddr]
-    if [catch {
-        set download_hostname [ns_hostbyaddr $download_ip]
-    }] {
+    if {[catch {
+        if {[::acs::icanuse "ns_hostbyaddr -timeout"]} {
+            ns_hostbyaddr -timeout 500ms -- $download_ip
+        } else {
+            ad_job -timeout 0:500000 ns_hostbyaddr $download_ip
+        }
+    } download_hostname]} {
         set download_hostname ""
     }
     set user_agent  [ns_set iget [ad_conn headers] user-agent]
